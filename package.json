@@ -1,5 +1,5 @@
 {
-  "name": "artchain-lab8",
+  "name": "artchain-lab9",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -14,12 +14,14 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.11",
     "json-server": "0.17.4",
     "sass": "1.108.1",
-    "vite": "8.3.8",
-    "@vitejs/plugin-vue": "6.0.11"
+    "vite": "8.3.8"
   },
   "dependencies": {
-    "vue": "3.5.46"
+    "pinia": "^3.0.4",
+    "vue": "3.5.46",
+    "vue-router": "^4.6.5"
   }
 }

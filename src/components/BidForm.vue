@@ -5,7 +5,9 @@ import { parseAmount, currencies } from '../model.js';
 const props = defineProps({
   items: { type: Array, required: true }, selectedId: { type: String, default: '' },
   busy: { type: Boolean, default: false }, status: { type: String, default: '' },
-  hasError: { type: Boolean, default: false }, formId: { type: String, default: 'bid' }
+  hasError: { type: Boolean, default: false }, formId: { type: String, default: 'bid' },
+  balances: { type: Object, default: null },
+  activeBids: { type: Array, default: () => [] }
 });
 const emit = defineEmits(['submit']);
 const activeItems = computed(() => props.items.filter(item => item.isAuctionActive));
@@ -32,6 +34,7 @@ const commission = computed(() => {
   const amount = Number(fields.amount);
   return Number.isFinite(amount) && amount > 0 && amount <= 1e9 ? Math.round(amount * 0.025 * 1e8) / 1e8 : 0;
 });
+const available = computed(() => selected.value && props.balances ? props.balances[selected.value.network] + (props.activeBids.find(bid => bid.nftId === selected.value.id)?.total || 0) : null);
 const total = computed(() => commission.value ? Number(fields.amount) + commission.value : 0);
 const format = value => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 8 }).format(value);
 function submit() {
@@ -58,6 +61,7 @@ watch(() => props.status, value => { if (value.includes('принята') && !pr
       <span v-if="(submitted || fields.amount !== '') && errors.amount" class="field-error" role="alert">{{ errors.amount }}</span>
     </p>
     <p :id="`${formId}-amount-hint`">{{ selected ? `Текущая цена: ${selected.currentBid} ${currencies[selected.network]}. Введите большую сумму.` : 'Нет NFT, доступных для ставки.' }}</p>
+    <p v-if="available !== null">Доступно для этой ставки с учётом замены прежнего резерва: {{ format(available) }} {{ currencies[selected.network] }}</p>
     <div v-if="selected" class="fee-summary" aria-live="polite">
       <p>Комиссия площадки (2,5%): <strong>{{ format(commission) }} {{ currencies[selected.network] }}</strong></p>
       <p>Ставка с учётом комиссии: <strong>{{ format(total) }} {{ currencies[selected.network] }}</strong></p>

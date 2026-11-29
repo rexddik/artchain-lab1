@@ -1,6 +1,5 @@
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { fileURLToPath } from "node:url";
 
 const apiProxy = {
   "/api": {
@@ -12,16 +11,8 @@ const apiProxy = {
 
 export default defineConfig({
   plugins: [vue()],
-  base: "./",
+  base: "/",
   server: { port: 5173, strictPort: true, proxy: apiProxy },
   preview: { port: 4173, strictPort: true, proxy: apiProxy },
-  build: {
-    rolldownOptions: {
-      input: Object.fromEntries(
-        ["index", "catalog", "checkout", "detail", "collection"]
-          .map((name) => [name, fileURLToPath(new URL(`./${name}.html`, import.meta.url))])
-      )
-    }
-  }
+  appType: 'spa'
 });
-
